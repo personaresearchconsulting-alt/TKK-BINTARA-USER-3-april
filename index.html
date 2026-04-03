@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akses CAT | Persona Research & Consulting</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --navy: #0b2340; --gold: #d4a017; --ivory: #f9f9f9; --danger: #c0392b; }
+        body { margin: 0; font-family: 'Inter', sans-serif; background-color: var(--ivory); color: var(--navy); display: flex; flex-direction: column; min-height: 100vh; align-items: center; justify-content: center; -webkit-user-select: none; user-select: none; }
+        .container { text-align: center; padding: 40px; background: white; border-top: 6px solid var(--navy); border-radius: 12px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); max-width: 450px; width: 90%; }
+        .logo-area h1 { font-weight: 900; font-size: 24px; letter-spacing: 1px; margin-bottom: 5px; }
+        .logo-area p { color: var(--gold); font-weight: 700; margin-top: 0; font-size: 14px; text-transform: uppercase; }
+        .divider { height: 2px; background: linear-gradient(to right, transparent, var(--gold), transparent); margin: 25px 0; }
+        input[type="password"] { width: 100%; padding: 15px; margin-bottom: 15px; border: 2px solid #e2e8f0; border-radius: 8px; text-align: center; font-size: 16px; outline: none; box-sizing: border-box; }
+        .btn-link { display: block; background: var(--navy); color: var(--gold); text-decoration: none; padding: 18px; border-radius: 8px; font-weight: 800; font-size: 16px; transition: 0.3s; border: none; width: 100%; cursor: pointer; }
+        .btn-link:hover { opacity: 0.9; transform: translateY(-2px); }
+        .btn-link:disabled { background: #94a3b8; color: #f1f5f9; cursor: not-allowed; transform: none; }
+        #status-msg { font-size: 12px; margin-top: 15px; font-weight: 600; padding: 8px; border-radius: 5px; }
+        .expired { color: var(--danger); background: #fee2e2; }
+        .active { color: #27ae60; background: #ecfdf5; }
+        footer { margin-top: 30px; font-size: 11px; color: #94a3b8; text-align: center; }
+    </style>
+</head>
+<body oncontextmenu="return false" onkeydown="return (event.keyCode != 123)">
+
+    <div class="container">
+        <div class="logo-area">
+            <h1>PERSONA</h1>
+            <p>Research & Consulting</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div id="auth-section">
+            <h3 style="margin-top: 0; font-size: 16px;">SIMULASI 100 SOAL CAMPURAN</h3>
+            <input type="password" id="passInput" placeholder="Masukkan Password Akses">
+            <button id="submitBtn" class="btn-link" onclick="checkAccess()">MASUK SISTEM CAT</button>
+            <div id="status-msg">Memverifikasi lisensi perangkat...</div>
+        </div>
+
+        <div class="divider"></div>
+        
+        <footer>
+            <b>Persona Research & Consulting</b><br>
+            Professional Assessment Specialist | WA: 0877 4251 5786
+        </footer>
+    </div>
+
+    <script>
+        const CONFIG = {
+            pass: "12345",
+            expiry: new Date('2026-04-10T23:59:59'), // Expired 1 Minggu
+            target: "finalmix.html",
+            maxDevices: 2 // Batas 2 Device
+        };
+
+        function getDeviceId() {
+            let id = localStorage.getItem('persona_device_token');
+            if (!id) {
+                id = 'dev-' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('persona_device_token', id);
+            }
+            return id;
+        }
+
+        function checkAccess() {
+            const now = new Date();
+            const input = document.getElementById('passInput').value;
+            const msg = document.getElementById('status-msg');
+
+            // 1. Cek Kadaluwarsa
+            if (now > CONFIG.expiry) {
+                alert("Akses Gagal: Link telah kedaluwarsa.");
+                return;
+            }
+
+            // 2. Simulasi Cek Device (Menggunakan LocalStorage)
+            // Catatan: Untuk pembatasan device yang absolut antar browser berbeda, 
+            // idealnya memerlukan database. Di sini kita menggunakan verifikasi token lokal.
+            let deviceCount = parseInt(localStorage.getItem('persona_session_count') || "0");
+            let isRegistered = localStorage.getItem('persona_is_registered');
+
+            if (!isRegistered && deviceCount >= CONFIG.maxDevices) {
+                alert("Maaf, batas maksimal 2 perangkat telah tercapai.");
+                return;
+            }
+
+            // 3. Cek Password
+            if (input === CONFIG.pass) {
+                if (!isRegistered) {
+                    localStorage.setItem('persona_is_registered', 'true');
+                    localStorage.setItem('persona_session_count', (deviceCount + 1).toString());
+                }
+                window.location.href = CONFIG.target;
+            } else {
+                alert("Password Salah!");
+            }
+        }
+
+        window.onload = () => {
+            const now = new Date();
+            const msg = document.getElementById('status-msg');
+            const btn = document.getElementById('submitBtn');
+
+            if (now > CONFIG.expiry) {
+                msg.textContent = "LINK KEDALUWARSA (Berakhir 10 April 2026)";
+                msg.className = "expired";
+                btn.disabled = true;
+            } else {
+                msg.textContent = "Link Aktif (Batas 2 Perangkat)";
+                msg.className = "active";
+            }
+        };
+    </script>
+</body>
+</html>
